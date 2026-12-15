@@ -1,0 +1,13 @@
+{
+  "name": "rural-revitalization-farm-mall",
+  "version": "1.0.0",
+  "private": true,
+  "description": "乡村振兴助农商城 - 项目根目录快捷脚本",
+  "scripts": {
+    "dev": "npm --prefix final-server run dev",
+    "dev:server": "npm --prefix final-server run dev",
+    "dev:admin": "npm --prefix final-admin run dev",
+    "build": "npm --prefix final-admin run build",
+    "preview": "npm --prefix final-admin run preview"
+  }
+}

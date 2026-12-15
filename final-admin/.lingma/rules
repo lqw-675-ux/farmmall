@@ -1,0 +1,48 @@
+# 项目开发规范（乡村振兴助农商城 · 两端共用）
+
+> 本文件为作业要求保留的规则文件，PC 管理端与 uni-app 移动端共用同一份规范。
+> 两个项目目录各放一份相同内容：`final-admin/.lingma/rules`、`final-mobile/.lingma/rules`。
+
+## 一、命名规范
+
+1. 目录与文件：组件文件用大驼峰，如 `ProductList.vue`；工具与配置文件用小写单词或中划线，如 `request.js`、`vite.config.js`。
+2. Vue 组件：组件名与文件名一致。PC 端用 `<script setup>`；移动端 uni-app 用选项式 API，这是平台模板要求，不算违规。
+3. 变量与函数用小驼峰，如 `loadList`、`handleDelete`、`dialogVisible`；常量全大写加下划线。
+4. 路由 / 页面 path 用小写复数或功能名，如 `/products`、`pages/cart/cart`。
+5. 布尔值用 `is`、`visible`、`loading` 前缀；数组用复数名词，如 `categories`、`orders`。
+6. 禁止拼音缩写和无意义命名（如 `a`、`data1`、`temp2`），禁止写 emoji。
+
+## 二、样式规范
+
+1. 整体低饱和、干净留白、蓝绿冷色系。主色 `#3a7d7c`，背景 `#f5f8f7`，卡片白色，价格色 `#c4552f`。
+2. 全局样式统一放 `styles/main.css`（PC 在 `src/styles/main.css`，移动在 `App.vue`）；组件私有样式写 `<style scoped>`。
+3. 间距以 8px 为倍数（PC 用 px，移动端用 rpx）；卡片统一圆角 12～20，阴影轻，不加花哨动画。
+4. AI 素材统一在角落加小字「AI生成」标识，字号小，不影响画面洁净度。
+5. 占位图使用 `static/placeholder.png`，生成素材后按同名替换即可。
+
+## 三、错误处理口径
+
+1. 所有请求错误提示统一在各自的 `utils/request.js` 中处理，页面内不重复弹错。
+2. 后端统一响应 `{ code, message, data }`，`code === 0` 才算成功；否则提示后端 `message` 并 reject。
+3. 网络异常统一提示「网络连接失败，请检查后端是否启动」。
+4. `40101` 未登录：清除本地 token / user，跳登录页；其他错误码按后端返回，不自行编造文案。
+5. 页面 catch 块允许为空，但必须写注释说明「错误提示已在 request 中统一处理」。
+6. 删除操作必须二次确认（PC 用 `ElMessageBox.confirm`，移动端用 `uni.showModal`）。
+
+## 四、接口调用规范
+
+1. 统一接口前缀 `http://localhost:3000/api`。手机 / 模拟器调不通时改成电脑局域网 IP，后端监听 `0.0.0.0`。
+2. PC 读 `import.meta.env.VITE_API_BASE`；移动端改 `utils/request.js` 顶部的 `BASE_URL`。页面不写死完整 URL。
+3. 请求路径省略 `/api` 前缀，如 `/products`、`/admin/orders`。
+4. 鉴权 Header 由请求封装统一添加 `Authorization: Bearer <token>`，页面不手动设置。
+5. 查询参数统一用 `page`、`size`；商品筛选可加 `categoryId`、`keyword`。
+6. 列表数据读 `data.list`，总数读 `data.total`；分页上限 50 由后端保证。
+7. token 与用户：PC 用 pinia store + localStorage，移动端用 `uni.setStorageSync('token'/'user')`。
+8. 后端约定不可自行修改：角色 0 买家、1 管理员；手机号展示必须脱敏成 `138****5678`。
+
+## 五、测试与合规口径
+
+1. 参数化查询全覆盖，敏感字段脱敏，错误信息不外泄，分页有上限，关键接口鉴权，基础限流，六项都要留截图。
+2. XSS 测试在输入框提交 `<script>alert(1)</script>`，看是否原样输出。
+3. 越权测试用普通用户 token 访问管理员接口，期望返回 `40301`。
+4. 每个 AI 生成素材都要在 `docs/prompts.md` 留提示词、工具、时间、种子值。
